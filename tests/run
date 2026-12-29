@@ -1,0 +1,26 @@
+#!/bin/sh
+# Runs all tests at the same time and shows what failed. The window tests are split up.
+cd "$(dirname "$0")/.." || exit 1
+export PYTHONPATH=.:tools PYTHONDONTWRITEBYTECODE=1
+out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
+groups=12
+start() {
+    name=$1; shift
+    { timeout 100 python3 "$@" >"$out/$name.log" 2>&1 || touch "$out/$name.failed"; } &
+}
+for t in macro recording firmware device layouts; do start "$t" "tests/test_$t.py"; done
+i=0
+while [ $i -lt $groups ]; do
+    # shellcheck disable=SC2046
+    start "app$i" tests/test_app.py $(grep -o 'def test_[a-z_]*' tests/test_app.py |
+        awk -v i=$i -v g=$groups 'NR % g == i { print "Window." $2 }')
+    i=$((i + 1))
+done
+wait
+status=0
+for log in "$out"/*.log; do
+    n=$(basename "$log" .log)
+    if [ -e "$out/$n.failed" ]; then status=1; echo "FAILED $n"; tail -n 60 "$log"
+    else echo "ok     $n: $(grep '^Ran' "$log")"; fi
+done
+exit $status

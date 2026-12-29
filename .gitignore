@@ -1,0 +1,13 @@
+# Made by running things
+__pycache__/
+.venv/
+Pico-Studio.zip
+
+# Private or only about one computer
+.claude/settings.local.json
+pico-backup/secrets.py
+pico-backup/boot_out.txt
+pico-backup/.fseventsd/
+pico-backup/.metadata_never_index
+pico-backup/.Trashes
+pico-backup/System Volume Information/

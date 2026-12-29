@@ -1,0 +1,16 @@
+REM --- Open Run Dialog ---
+GUI r
+DELAY 500
+
+REM --- Open CMD ---
+STRING cmd
+ENTER
+DELAY 1000
+
+REM --- Run the loop command directly in CMD ---
+STRING for /l %x in (1, 1, 20) do start "" "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+ENTER
+
+REM --- Optional: Close the CMD window after typing ---
+STRING exit
+ENTER

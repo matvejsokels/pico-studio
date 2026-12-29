@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Starts Pico Studio. The first time, it gets PySide6 (which draws the window) if it can't use yours.
+
+PySide6 then goes into the folder .venv next to this file, and nowhere else on the computer.
+"""
+import os
+import subprocess
+import sys
+import venv
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+OWN = HERE / ".venv"
+PYTHON = OWN / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+READY = OWN / "ready"       # made last, so a download that was cut off starts over
+
+
+def stop(message):
+    if sys.stderr is None:      # Windows, started without a black window
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, message, "Pico Studio", 0x10)
+    sys.exit(message)
+
+
+def set_up():
+    if sys.version_info < (3, 10):
+        stop("Pico Studio needs Python 3.10 or newer. This is Python "
+             + sys.version.split()[0] + ".")
+    print("Setting up Pico Studio. This happens once, and downloads about 100 MB.", flush=True)
+    try:
+        venv.create(OWN, clear=True, with_pip=True)
+    except (ImportError, OSError, subprocess.CalledProcessError) as e:
+        stop(f"That didn't work: {e}\n"
+             "On Ubuntu, Debian or Mint, run this and try again: sudo apt install python3-venv")
+    if subprocess.run([PYTHON, "-m", "pip", "install", "--disable-pip-version-check",
+                       "PySide6-Essentials>=6.8,<7"]).returncode:
+        stop("The download didn't work. Check your internet connection and try again.")
+    READY.touch()
+    print("Done.", flush=True)
+
+
+def start():
+    own = Path(sys.prefix) == OWN
+    if own or not READY.exists():
+        try:
+            from picostudio.app import main
+        except ImportError as e:    # also when a library that PySide6 needs is missing
+            if not (e.name or "").startswith("PySide6"):
+                raise
+            if own:
+                stop(f"Pico Studio can't start: {e}\n" + (
+                    "Delete the folder .venv next to Pico Studio and start it again." if os.name == "nt" else
+                    "On Ubuntu, Debian or Mint, this may help: sudo apt install libegl1 libxcb-cursor0"))
+        else:
+            return main()
+        set_up()
+    try:
+        return subprocess.run([PYTHON, __file__]).returncode
+    except KeyboardInterrupt:       # Ctrl+C in the terminal; the app closes by itself
+        return 0
+
+
+if "--set-up" in sys.argv:
+    if not READY.exists():
+        set_up()
+else:
+    sys.exit(start())

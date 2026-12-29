@@ -1,0 +1,75 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  QT_QPA_PLATFORM: offscreen
+
+# Both install the app from the zip, the way the guide says, and then test it with what that installed.
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install what the guide says
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv udisks2 libegl1 libxcb-cursor0
+      - name: Install what every Linux desktop already has
+        run: sudo apt-get install -y libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 xkb-data
+      - name: Install from the zip and start it
+        run: |
+          python3 tools/make_zip.py "$RUNNER_TEMP/Pico-Studio.zip"
+          cd "$RUNNER_TEMP" && unzip -q Pico-Studio.zip && cd Pico-Studio
+          python3 pico-studio --set-up
+          code=0; timeout 15 python3 pico-studio || code=$?
+          test $code = 124    # still open when the time was up
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - run: tests/run
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unzip it
+        shell: pwsh
+        run: |
+          python tools/make_zip.py "$env:RUNNER_TEMP\Pico-Studio.zip"
+          Expand-Archive "$env:RUNNER_TEMP\Pico-Studio.zip" "$env:RUNNER_TEMP\Pico-Studio"
+      - name: Double-click Pico Studio.bat
+        shell: cmd
+        run: |
+          cd /d "%RUNNER_TEMP%\Pico-Studio\Pico-Studio"
+          call "Pico Studio.bat" < nul
+      - name: Is it open?
+        shell: pwsh
+        run: |
+          Start-Sleep 15
+          Get-Process pythonw | Format-Table Id, Path
+          Stop-Process -Name pythonw
+      - name: Ask Windows about drives and devices
+        shell: bash
+        run: |
+          python -c "
+          from picostudio import device, windows
+          print(device.detect(), device.plug_id(''))
+          when = windows.plugged_in('ACPI', 'ACPI')
+          print('newest device:', when)
+          assert when"
+      - name: Tests
+        shell: bash
+        env:
+          PYTHONPATH: .;tools
+        run: |
+          python="$RUNNER_TEMP/Pico-Studio/Pico-Studio/.venv/Scripts/python.exe"
+          failed=0
+          for t in macro recording firmware device layouts app; do
+            echo "== $t"; "$python" tests/test_$t.py || failed=1
+          done
+          exit $failed
