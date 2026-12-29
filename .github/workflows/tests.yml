@@ -42,17 +42,17 @@ jobs:
         run: |
           python tools/make_zip.py "$env:RUNNER_TEMP\Pico-Studio.zip"
           Expand-Archive "$env:RUNNER_TEMP\Pico-Studio.zip" "$env:RUNNER_TEMP\Pico-Studio"
-      - name: Double-click Pico Studio.bat
-        shell: cmd
-        run: |
-          cd /d "%RUNNER_TEMP%\Pico-Studio\Pico-Studio"
-          call "Pico Studio.bat" < nul
-      - name: Is it open?
+      - name: Open Pico Studio.bat and see if the window comes up
         shell: pwsh
+        env:
+          QT_QPA_PLATFORM: windows
         run: |
-          Start-Sleep 15
-          Get-Process pythonw | Format-Table Id, Path
+          cd "$env:RUNNER_TEMP\Pico-Studio\Pico-Studio"
+          cmd /c '"Pico Studio.bat" < nul'
+          Start-Sleep 15      # in the same step, because GitHub closes programs when a step ends
+          $titles = (Get-Process pythonw).MainWindowTitle
           Stop-Process -Name pythonw
+          if ($titles -notcontains "Pico Studio") { throw "No window" }
       - name: Ask Windows about drives and devices
         shell: bash
         run: |

@@ -104,9 +104,9 @@ If you see a box that says <b>Add python.exe to PATH</b>, tick it first.</p></li
 <p class="which">Ubuntu, Debian or Mint</p>
 <pre><code>sudo apt install python3-venv udisks2 libegl1 libxcb-cursor0</code></pre>
 <p class="which">Fedora</p>
-<pre><code>sudo dnf install python3 udisks2</code></pre>
+<pre><code>sudo dnf install python3 udisks2 xcb-util-cursor</code></pre>
 <p class="which">Arch or Manjaro</p>
-<pre><code>sudo pacman -S --needed python udisks2</code></pre></li>
+<pre><code>sudo pacman -S --needed python udisks2 xcb-util-cursor</code></pre></li>
 <li><h3>Unzip Pico Studio</h3>
 <p>In your file manager, right-click <code>Pico-Studio.zip</code> and extract it to a place where it can stay, such as your home folder.</p></li>
 <li><h3>Start it</h3>
@@ -150,6 +150,8 @@ If you see a box that says <b>Add python.exe to PATH</b>, tick it first.</p></li
 <p>Do step 2 of the Windows part again. If typing <code>python</code> opens the Microsoft Store, Python isn't installed yet: press <b>Install</b> there, or go back to step 1.</p></details>
 <details><summary>The first start was cut off, or it stopped opening after a Python update</summary>
 <p>Delete the folder called <code>.venv</code> inside <code>Pico-Studio</code> and start it again. It downloads what it needs once more. On Linux, folders that begin with a dot are hidden, and <kbd>Ctrl</kbd> + <kbd>H</kbd> shows them in most file managers. Your scripts aren't in there.</p></details>
+<details><summary>The window doesn't fit on the screen</summary>
+<p>It needs 1120 by 760 points. On a laptop, Windows often makes everything 150% as big, which leaves less room than that. Right-click the desktop, choose <b>Display settings</b>, and set <b>Scale</b> to 125% or less.</p></details>
 <details><summary>Some characters come out wrong</summary>
 <p>Set <b>Layout</b> to the layout of the computer the Pico is plugged into, and save again.</p></details>
 <details><summary>The first letters are missing</summary>

@@ -43,8 +43,8 @@ downloads about 100 MB.
 
    ```sh
    sudo apt install python3-venv udisks2 libegl1 libxcb-cursor0   # Ubuntu, Debian or Mint
-   sudo dnf install python3 udisks2                               # Fedora
-   sudo pacman -S --needed python udisks2                         # Arch or Manjaro
+   sudo dnf install python3 udisks2 xcb-util-cursor               # Fedora
+   sudo pacman -S --needed python udisks2 xcb-util-cursor         # Arch or Manjaro
    ```
 
 2. Extract `Pico-Studio.zip`, open a terminal in the `Pico-Studio` folder and run:
@@ -74,7 +74,8 @@ goes wrong, the [install guide](https://matvejsokels.github.io/pico-studio/) has
 ## What has been tested
 
 It's used on Arch Linux with a real Pico running CircuitPython 11. Every change is also tested automatically on
-Ubuntu and Windows with a pretend Pico. **On Windows, nobody has tried it with a real Pico yet.** If you do,
+Ubuntu and Windows with a pretend Pico, and it was started once on Fedora. The window needs a screen with room
+for 1120 by 760 points. **On Windows, nobody has tried it with a real Pico yet.** If you do,
 please [say how it went](https://github.com/matvejsokels/pico-studio/issues).
 
 ## Where things are
