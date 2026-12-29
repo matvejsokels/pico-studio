@@ -31,6 +31,8 @@ jobs:
           test $code = 124    # still open when the time was up
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - run: tests/run
+        env:
+          OTHER_DEFINITIONS: 1    # Ubuntu's keyboard layouts are an older version than ours
 
   windows:
     runs-on: windows-latest
